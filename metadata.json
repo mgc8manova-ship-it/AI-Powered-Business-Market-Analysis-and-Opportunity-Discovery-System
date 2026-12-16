@@ -1,0 +1,6 @@
+{
+  "name": "Market Research Assistant",
+  "description": "AI-powered business market analysis and opportunity discovery system for entrepreneurs, startups, and business owners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
