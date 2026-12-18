@@ -84,12 +84,26 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(query),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to complete market research analysis.');
+      const rawText = await response.text();
+      let data: { report?: MarketResearchReport; error?: string } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        if (response.status === 404) {
+          throw new Error(
+            'API endpoint not found (404). Make sure the /api routes are deployed and GEMINI_API_KEY is configured.'
+          );
+        }
+        throw new Error(
+          `Server returned an unexpected response (${response.status}): ${rawText.slice(0, 140)}`
+        );
       }
 
-      const newReport = data.report as MarketResearchReport;
+      if (!response.ok || !data.report) {
+        throw new Error(data.error || `Request failed with status ${response.status}.`);
+      }
+
+      const newReport = data.report;
       setReports((prev) => [newReport, ...prev]);
       setActiveReportId(newReport.id);
       setMobileNavOpen(false);

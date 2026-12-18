@@ -64,7 +64,17 @@ export function AnalystChatPanel({
       });
 
       if (!response.ok || !response.body) {
-        throw new Error('Unable to reach market analyst stream.');
+        const errText = await response.text().catch(() => '');
+        let errMessage = `Market analyst request failed (${response.status}).`;
+        try {
+          const parsed = errText ? (JSON.parse(errText) as { error?: string }) : {};
+          if (parsed.error) errMessage = parsed.error;
+        } catch {
+          if (response.status === 404) {
+            errMessage = 'Analyst Q&A endpoint not found (404). Ensure /api routes are deployed.';
+          }
+        }
+        throw new Error(errMessage);
       }
 
       const reader = response.body.getReader();

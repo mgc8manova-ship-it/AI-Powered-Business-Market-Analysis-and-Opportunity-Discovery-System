@@ -85,11 +85,22 @@ export function ReportWorkspace({
           opportunity: opp,
         }),
       });
-      const data = await response.json();
-      if (!response.ok) {
+      const rawText = await response.text();
+      let data: { plan?: ValidationPlan; error?: string } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        throw new Error(
+          response.status === 404
+            ? 'Validation API endpoint not found (404). Ensure /api routes are deployed.'
+            : `Unexpected server response (${response.status}).`
+        );
+      }
+      if (!response.ok || !data.plan) {
         throw new Error(data.error || 'Could not generate validation plan.');
       }
-      setValidationPlansByOpp((prev) => ({ ...prev, [opp.id]: data.plan }));
+      const plan = data.plan;
+      setValidationPlansByOpp((prev) => ({ ...prev, [opp.id]: plan }));
     } catch (err) {
       setPlanError(err instanceof Error ? err.message : 'Failed to build validation plan.');
     } finally {
